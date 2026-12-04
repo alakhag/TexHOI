@@ -1,15 +1,11 @@
 import sys
 import os
-import pickle as pkl
 from shutil import copyfile
-import trimesh
-import numpy as np
-import cv2
 import json
 
 join = os.path.join
 
-# python process_ho3d_stage2.py {SEQ=ND2}
+# python process_ho3d_stage2.py {seq_name}   (run from the repo root)
 seq = sys.argv[1]
 out_folder = join("TexHOI_stage-2", "code", "data", seq)
 out_img_dir = join(out_folder, "image")

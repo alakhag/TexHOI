@@ -5,7 +5,7 @@ import os
 
 join = os.path.join
 
-# python implicit_seperate.py {SEQ=ND2}
+# python implicit_separate.py {seq_name}   (run from the repo root)
 seq = sys.argv[1]
 ckpt_folder = join("TexHOI_stage-1", "code", "logs", seq, "checkpoints")
 sd = torch.load(join(ckpt_folder, "last.ckpt"))['state_dict']
@@ -63,7 +63,13 @@ denorm_mat = denorm_mat.detach().cpu()
 tf_mats = torch.matmul(tf_mats, denorm_mat[None,:,:].repeat(N,1,1))
 c2w = tf_mats.numpy()
 
-import numpy as np
+import pickle as pkl
+# Camera intrinsics of this HO3D sequence (constant within a sequence)
+meta0 = sorted(os.listdir(join("ho3d", seq, "meta")))[0]
+camMat = pkl.load(open(join("ho3d", seq, "meta", meta0), "rb"), encoding="latin1")["camMat"]
+K4 = np.eye(4)
+K4[:3, :3] = camMat
+
 w2c = []
 for i in range(N):
     w2c.append(np.linalg.inv(c2w[i]))
@@ -72,7 +78,7 @@ import json
 dic={}
 for i in range(N):
     cur_dic = {
-                    "K": [614.627, 0.0, 320.262, 0.0, 0.0, 614.101, 238.469, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
+                    "K": K4.ravel().tolist(),
                     "img_size": [640, 480],
                     }
     w2c_cur = w2c[i].ravel().tolist()
