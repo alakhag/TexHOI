@@ -14,8 +14,11 @@ object-image masking are adapted from HOLD's ``generator/`` code (MIT license).
 
 SfM recovers the object only up to a similarity transform. Because TexHOI uses
 the HO3D object poses (metric, object -> camera) in ``data.npy``, the SfM
-reconstruction is registered to the object frame by aligning SfM camera centres
-with the camera centres implied by those poses (Umeyama similarity fit). The
+reconstruction is registered to the object frame with those poses: frames whose
+SfM rotation agrees with the HO3D rotation are found by consensus, scale and
+translation come from an Umeyama similarity fit of their camera centres, and
+only points seen mostly by agreeing frames are kept (SfM can reconstruct part
+of a symmetric object from the wrong side). The
 result is written into ``data.npy`` as ``entities.object.pts.cano`` and
 ``entities.object.norm_mat``, so that
 
@@ -84,17 +87,18 @@ def colmap_pose_est(images, outputs, num_pairs):
 
 
 def read_sfm(sfm_dir):
-    """Camera centres (by image name) and 3D points of the COLMAP model."""
+    """Per-image (rotation world->camera, camera centre), and 3D points with the images observing them."""
     from hloc.utils.read_write_model import read_images_binary, read_points3D_binary
 
     images = read_images_binary(str(sfm_dir / "images.bin"))
     points = read_points3D_binary(str(sfm_dir / "points3D.bin"))
-    centres = {}
+    cams = {}
     for im in images.values():
-        R = im.qvec2rotmat()  # world -> camera
-        centres[im.name] = -R.T @ im.tvec
+        R = im.qvec2rotmat()  # world -> camera (OpenCV convention)
+        cams[im.name] = (R, -R.T @ im.tvec)
     pts = np.stack([p.xyz for p in points.values()], axis=0)
-    return centres, pts
+    observers = [[images[i].name for i in p.image_ids] for p in points.values()]
+    return cams, pts, observers
 
 
 def trim_point_cloud(verts, percentile=80, scale_factor=1.5):
@@ -136,13 +140,43 @@ def umeyama(src, dst):
     return s, R, t
 
 
-def gt_camera_centres(object_poses):
-    """Camera centre in the object frame for each frame: -R^T t (axis-angle + translation)."""
-    centres = []
+# HO3D poses use the OpenGL camera convention, COLMAP uses OpenCV: x_cv = GL2CV @ x_gl
+GL2CV = np.diag([1.0, -1.0, -1.0])
+
+
+def rotation_angle(R):
+    return np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))
+
+
+def register_sfm_to_object(R_sfm, c_sfm, R_obj, c_obj, max_rot_deg, max_rel_error):
+    """Similarity (s, R, t) taking SfM world coordinates to the HO3D object frame.
+
+    Every registered frame predicts the SfM-world -> object rotation
+    R_obj_i^T @ GL2CV^T @ R_sfm_i. Frames that SfM placed inconsistently (e.g. a
+    symmetric object reconstructed from the wrong side) disagree with the
+    majority, so the largest set of frames with consistent rotations is kept
+    (consensus over single-frame hypotheses). Scale and translation then come
+    from an Umeyama fit of the camera centres of those frames, and frames whose
+    centres do not agree are dropped as well.
+    """
+    A = np.stack([Ro.T @ GL2CV.T @ Rs for Ro, Rs in zip(R_obj, R_sfm)])
+    agree = np.array([[rotation_angle(Ai.T @ Aj) < max_rot_deg for Aj in A] for Ai in A])
+    inl = agree[np.argmax(agree.sum(1))]
+    s, R, t = umeyama(c_sfm[inl], c_obj[inl])
+    err = np.linalg.norm(c_obj - (s * c_sfm @ R.T + t), axis=1)
+    inl &= err < max_rel_error * np.linalg.norm(c_obj, axis=1).mean()
+    s, R, t = umeyama(c_sfm[inl], c_obj[inl])
+    return s, R, t, inl
+
+
+def object_poses_to_cameras(object_poses):
+    """Per frame: object->camera rotation and the camera centre in the object frame."""
+    Rs, cs = [], []
     for pose in object_poses:
         R, _ = cv2.Rodrigues(np.asarray(pose[:3], dtype=np.float64).reshape(3, 1))
-        centres.append(-R.T @ np.asarray(pose[3:6], dtype=np.float64))
-    return np.stack(centres, axis=0)
+        Rs.append(R)
+        cs.append(-R.T @ np.asarray(pose[3:6], dtype=np.float64))
+    return np.stack(Rs), np.stack(cs)
 
 
 def main():
@@ -150,9 +184,16 @@ def main():
     parser.add_argument("seq_name", help="HO3D sequence, e.g. ShSu10")
     parser.add_argument("--num_pairs", type=int, default=40,
                         help="retrieval pairs per image (HOLD uses 40)")
+    parser.add_argument("--max_rot_deg", type=float, default=10.0,
+                        help="a frame agrees with the HO3D poses if its SfM rotation is within this many "
+                             "degrees of the consensus")
     parser.add_argument("--max_rel_error", type=float, default=0.05,
-                        help="fail if camera-centre RMSE after registration exceeds this "
-                             "fraction of the mean camera distance")
+                        help="... and its SfM camera centre lands within this fraction of the mean "
+                             "camera distance after registration")
+    parser.add_argument("--min_frames", type=int, default=10,
+                        help="minimum number of frames that must agree with the HO3D poses")
+    parser.add_argument("--reuse_sfm", action="store_true",
+                        help="reuse an existing SfM reconstruction (only redo the registration)")
     args = parser.parse_args()
 
     build = op.join("TexHOI_stage-1", "code", "data", f"hold_{args.seq_name}_ho3d", "build")
@@ -160,34 +201,47 @@ def main():
     work = Path(build).parent / "processed"
     images = work / "images_object"
     outputs = work / "colmap"
-    if outputs.exists():
-        shutil.rmtree(outputs)
-    outputs.mkdir(parents=True)
-
-    num_images = make_object_images(op.join(build, "image"), op.join(build, "mask"), str(images))
-    print(f"{num_images} object images written to {images}")
-
-    sfm_dir = colmap_pose_est(images, outputs, min(args.num_pairs, num_images))
-    sfm_centres, pts_sfm = read_sfm(sfm_dir)
-    print(f"SfM registered {len(sfm_centres)}/{num_images} frames, {len(pts_sfm)} points")
+    sfm_dir = outputs / "sfm_superpoint+superglue"
+    if args.reuse_sfm:
+        num_images = len(list(images.glob("*.png")))
+    else:
+        if outputs.exists():
+            shutil.rmtree(outputs)
+        outputs.mkdir(parents=True)
+        num_images = make_object_images(op.join(build, "image"), op.join(build, "mask"), str(images))
+        print(f"{num_images} object images written to {images}")
+        colmap_pose_est(images, outputs, min(args.num_pairs, num_images))
+    cams, pts_sfm, observers = read_sfm(sfm_dir)
+    print(f"SfM registered {len(cams)}/{num_images} frames, {len(pts_sfm)} points")
 
     data = np.load(data_p, allow_pickle=True).item()
     obj = data["entities"]["object"]
     assert float(obj["obj_scale"]) == 1.0, "expects metric HO3D poses with obj_scale = 1"
-    gt_centres = gt_camera_centres(obj["object_poses"])
-    assert len(gt_centres) == num_images, (len(gt_centres), num_images)
+    R_obj, c_obj = object_poses_to_cameras(obj["object_poses"])
+    assert len(c_obj) == num_images, (len(c_obj), num_images)
 
-    names = sorted(sfm_centres)
+    names = sorted(cams)
     idx = [int(op.splitext(n)[0]) for n in names]
-    assert len(names) >= 3, "SfM registered fewer than 3 frames; cannot align to HO3D poses"
-    src = np.stack([sfm_centres[n] for n in names])
-    dst = gt_centres[idx]
-    s, R, t = umeyama(src, dst)
-    rmse = np.sqrt(((dst - (s * src @ R.T + t)) ** 2).sum(1).mean())
-    rel = rmse / np.linalg.norm(dst, axis=1).mean()
-    print(f"Registration to HO3D object frame: scale {s:.5f}, camera-centre RMSE "
-          f"{rmse * 1000:.1f} mm ({rel:.1%} of mean camera distance)")
-    assert rel <= args.max_rel_error, "SfM does not agree with HO3D poses; check masks/SfM"
+    s, R, t, inl = register_sfm_to_object(
+        np.stack([cams[n][0] for n in names]), np.stack([cams[n][1] for n in names]),
+        R_obj[idx], c_obj[idx], args.max_rot_deg, args.max_rel_error)
+    src, dst = np.stack([cams[n][1] for n in names]), c_obj[idx]
+    rmse = np.sqrt(((dst[inl] - (s * src[inl] @ R.T + t)) ** 2).sum(1).mean())
+    mean_dist = np.linalg.norm(dst, axis=1).mean()
+    print(f"Registration to HO3D object frame: scale {s:.5f}, {inl.sum()}/{len(inl)} frames agree, "
+          f"camera-centre RMSE {rmse * 1000:.1f} mm ({rmse / mean_dist:.1%} of mean camera distance)")
+    assert inl.sum() >= args.min_frames, (
+        f"only {inl.sum()} frames agree with the HO3D poses (need {args.min_frames}); check masks/SfM")
+    if inl.sum() < 0.5 * len(inl):
+        print("WARNING: fewer than half of the SfM frames agree with the HO3D poses "
+              "(e.g. a symmetric object reconstructed from the wrong side); "
+              "only points seen mostly by agreeing frames are used.")
+
+    # keep points observed mostly by frames that agree with the HO3D poses
+    good = {n for n, ok in zip(names, inl) if ok}
+    keep = np.array([np.mean([o in good for o in obs]) > 0.5 for obs in observers])
+    pts_sfm = pts_sfm[keep]
+    print(f"{keep.sum()}/{len(keep)} SfM points come from agreeing frames")
 
     pts_trim = trim_point_cloud(pts_sfm)  # trimmed in the SfM frame, as in HOLD
     pts_obj = s * pts_trim @ R.T + t  # metres, HO3D object frame
