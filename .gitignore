@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Compiled extensions / build output (rebuild with: cd TexHOI_stage-1/code && python setup.py build_ext --inplace)
+build/
+*.so
+*.o
+
+# Run outputs
+TexHOI_stage-1/code/logs/
+TexHOI_stage-1/code/data/
+TexHOI_stage-2/exps/*
+!TexHOI_stage-2/exps/default-ShSu10/
+
+# Raw dataset
+ho3d/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
