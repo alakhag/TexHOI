@@ -7,7 +7,7 @@ join = os.path.join
 
 # python implicit_seperate.py {SEQ=ND2}
 seq = sys.argv[1]
-ckpt_folder = join("IRHOI_stage-1", "code", "logs", seq.lower(), "checkpoints")
+ckpt_folder = join("TexHOI_stage-1", "code", "logs", seq, "checkpoints")
 sd = torch.load(join(ckpt_folder, "last.ckpt"))['state_dict']
 
 object_implicit = {'.'.join(x.split('.')[-2:]):sd[x] for x in sd.keys() if "object" in x and "implicit" in x and "embedder" not in x}

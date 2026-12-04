@@ -9,7 +9,6 @@ import cv2
 join = os.path.join
 
 seq = sys.argv[1]
-model = sys.argv[2]
 
 seq_name = "exp_" + seq + "_1016"
 scene_bounding_sphere = 1.0
@@ -33,7 +32,7 @@ object_ = {
 meta_folder = join("ho3d", seq, "meta")
 image_folder = join("ho3d", seq, "rgb")
 mask_folder = join("ho3d", seq, "seg")
-out_folder = join("IRHOI_stage-1", "code", "data", "hold_"+seq+"_ho3d", "build")
+out_folder = join("TexHOI_stage-1", "code", "data", "hold_"+seq+"_ho3d", "build")
 os.makedirs(out_folder, exist_ok=True)
 os.makedirs(join(out_folder, "image"), exist_ok=True)
 os.makedirs(join(out_folder, "mask"), exist_ok=True)

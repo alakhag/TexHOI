@@ -532,7 +532,6 @@ class RayTracing(torch.nn.Module):
         sphere_intersections_points = cam_loc.reshape(batch_size, 1, 1, 3) + sphere_intersections.unsqueeze(-1) * ray_directions.unsqueeze(2)
         import trimesh
         import numpy as np
-        mesh = trimesh.load("/home/alakhaggarwal/Downloads/DexYCB/models/004_sugar_box/textured_simple.obj")
         # col = np.zeros_like(mesh.vertices)
         # col[:,0] = 255
         # mesh = trimesh.PointCloud(mesh.vertices, col)

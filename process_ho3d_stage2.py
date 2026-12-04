@@ -11,7 +11,7 @@ join = os.path.join
 
 # python process_ho3d_stage2.py {SEQ=ND2}
 seq = sys.argv[1]
-out_folder = join("IRHOI_stage-2", "data", seq)
+out_folder = join("TexHOI_stage-2", "code", "data", seq)
 out_img_dir = join(out_folder, "image")
 out_mask_dir = join(out_folder, "mask")
 out_homask_dir = join(out_folder, "ho_mask")
@@ -20,11 +20,11 @@ os.makedirs(out_img_dir, exist_ok=True)
 os.makedirs(out_mask_dir, exist_ok=True)
 os.makedirs(out_homask_dir, exist_ok=True)
 
-in_img_dir = join("IRHOI_stage-1", "code", "data", "hold_" + seq + "_ho3d", "build", "image")
-in_mask_dir = join("IRHOI_stage-1", "code", "logs", seq.lower(), "test", "visuals", "object.mask_prob")
-in_homask_dir = join("IRHOI_stage-1", "code", "logs", seq.lower(), "test", "visuals", "ho_mask")
+in_img_dir = join("TexHOI_stage-1", "code", "data", "hold_" + seq + "_ho3d", "build", "image")
+in_mask_dir = join("TexHOI_stage-1", "code", "logs", seq, "test", "visuals", "object.mask_prob")
+in_homask_dir = join("TexHOI_stage-1", "code", "logs", seq, "test", "visuals", "ho_mask")
 
-ckpt_folder = join("IRHOI_stage-1", "code", "logs", seq.lower(), "checkpoints")
+ckpt_folder = join("TexHOI_stage-1", "code", "logs", seq, "checkpoints")
 cam_dict = json.load(open(join(ckpt_folder, "cam_dict_norm.json"), "r"))
 
 copyfile(join(ckpt_folder, "cam_dict_norm.json"), join(out_folder, "cam_dict_norm.json"))

@@ -115,7 +115,9 @@ class IDRTrainRunner():
         if torch.cuda.is_available():
             self.model.cuda()
 
-        implicit_model_test = torch.load("/home/alakhaggarwal/IRHOI/IRHOI_stage-1/code/logs/{:s}/checkpoints/object_implicit.pth".format(kwargs['expname']))
+        # Object SDF from stage 1 (written by implicit_seperate.py); run from TexHOI_stage-2/code
+        stage1_implicit = os.path.join('../../TexHOI_stage-1/code/logs', kwargs['expname'], 'checkpoints', 'object_implicit.pth')
+        implicit_model_test = torch.load(stage1_implicit)
         self.model.implicit_network.load_state_dict(implicit_model_test)
 
         self.loss = utils.get_class(self.conf.get_string('train.loss_class'))(**self.conf.get_config('loss'))

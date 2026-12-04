@@ -1,8 +1,13 @@
+import os
 import numpy as np
 import pickle as pkl
 
+# MANO is not redistributed; see TexHOI_stage-1/code/body_models/README.md
+DEFAULT_MANO_PATH = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "TexHOI_stage-1", "code", "body_models", "MANO_RIGHT.pkl"))
+
 class HAND():
-    def __init__(self, model_path = "/home/alakhaggarwal/dex-ycb-toolkit/manopth/mano/models/MANO_RIGHT.pkl"):
+    def __init__(self, model_path = DEFAULT_MANO_PATH):
         with open(model_path, 'rb') as f:
             params = pkl.load(f, encoding='latin1')
 
