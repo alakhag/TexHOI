@@ -11,6 +11,9 @@ build/
 # Run outputs
 TexHOI_stage-1/code/logs/
 TexHOI_stage-1/code/data/
+TexHOI_stage-1/code/exports/
+TexHOI_stage-2/code/data/*
+!TexHOI_stage-2/code/data/ND2/
 TexHOI_stage-2/exps/*
 !TexHOI_stage-2/exps/default-ShSu10/
 
