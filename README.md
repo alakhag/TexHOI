@@ -147,4 +147,6 @@ TexHOI builds directly on the code and ideas of other projects; please cite them
 - The hand-occlusion computation follows Iwasaki et al., "Real-time Rendering of Dynamic Scenes under All-frequency Lighting using Integral Spherical Gaussian" (Computer Graphics Forum, 2012).
 - [MANO](https://mano.is.tue.mpg.de/) hand model, [HO3D](https://github.com/shreyashampali/ho3d) dataset, [SAM-Track](https://github.com/z-x-yang/Segment-and-Track-Anything) for masks, [HLoc](https://github.com/cvg/Hierarchical-Localization) for structure-from-motion, and `libmise` from [Occupancy Networks](https://github.com/autonomousvision/occupancy_networks).
 
-Third-party code keeps its original license; see the linked repositories.
+## License
+
+TexHOI's code is released under the [MIT License](LICENSE). Code taken from HOLD, PhySG/IDR and Occupancy Networks keeps its original MIT notices, and the HO3D-derived example data stays under HO3D's terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
