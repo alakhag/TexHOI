@@ -4,7 +4,7 @@
 
 Alakh Aggarwal, Ningna Wang, Xiaohu Guo (The University of Texas at Dallas)
 
-[[Project Page]](https://alakhag.github.io/TexHOI-website/) [[arXiv]](https://arxiv.org/abs/2501.03525)
+[[Project Page]](https://alakhaggarwal.com/TexHOI-website/) [[Paper (IEEE)]](https://doi.org/10.1109/TVCG.2025.3567276) [[arXiv]](https://arxiv.org/abs/2501.03525)
 
 <div style="text-align:center"><img src="overview.png" width="90%"></div>
 
@@ -125,10 +125,16 @@ Stage-2 outputs (checkpoints, plots, TensorBoard logs) go to `TexHOI_stage-2/exp
 
 ```bibtex
 @article{aggarwal2025texhoi,
-  title   = {{TexHOI}: Reconstructing Textures of {3D} Unknown Objects in Monocular Hand-Object Interaction Scenes},
-  author  = {Aggarwal, Alakh and Wang, Ningna and Guo, Xiaohu},
-  journal = {IEEE Transactions on Visualization and Computer Graphics},
-  year    = {2025}
+  title     = {{TexHOI}: Reconstructing Textures of {3D} Unknown Objects in Monocular Hand-Object Interaction Scenes},
+  author    = {Aggarwal, Alakh and Wang, Ningna and Guo, Xiaohu},
+  journal   = {IEEE Transactions on Visualization and Computer Graphics},
+  year      = {2025},
+  month     = may,
+  number    = {01},
+  pages     = {1--12},
+  issn      = {1941-0506},
+  doi       = {10.1109/TVCG.2025.3567276},
+  publisher = {IEEE Computer Society}
 }
 ```
 
