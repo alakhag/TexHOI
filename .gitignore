@@ -21,3 +21,6 @@ ho3d/
 .vscode/
 .idea/
 .DS_Store
+
+# MANO model files (license forbids redistribution; see TexHOI_stage-1/code/body_models/README.md)
+MANO_*.pkl
