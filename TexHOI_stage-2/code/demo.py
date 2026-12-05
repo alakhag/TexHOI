@@ -10,7 +10,9 @@ Run from TexHOI_stage-2/code:
 
 `render` returns float images (H, W, 3): "albedo" in [0, 1], and the shaded
 "rgb", "diffuse" and "specular", which can exceed 1 (use `expose` to display
-them); plus a boolean object "mask".
+them); "specular_no_hand", the specular term before the hand's occlusion (so
+specular_no_hand - specular is the light the hand blocks); and a boolean object
+"mask".
 """
 import os
 
@@ -43,15 +45,13 @@ def expose(img, mask, target=0.5, background=(0.07, 0.12, 0.18)):
     return out
 
 
-def crop_to_object(mask, *images, pad=0.25):
-    """Crop images (all at the mask's resolution) to a square around the object."""
+def crop_to_object(mask, *images, pad=0.12):
+    """Crop images (all at the mask's resolution) to the object plus a margin."""
     ys, xs = np.nonzero(mask)
-    cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
-    half = max(ys.max() - ys.min(), xs.max() - xs.min()) * (0.5 + pad)
     h, w = mask.shape
-    half = min(half, h / 2, w / 2)
-    cy, cx = min(max(cy, half), h - half), min(max(cx, half), w - half)
-    y0, x0, y1, x1 = int(cy - half), int(cx - half), int(cy + half), int(cx + half)
+    m = int(pad * max(ys.max() - ys.min(), xs.max() - xs.min()))
+    y0, y1 = max(ys.min() - m, 0), min(ys.max() + m + 1, h)
+    x0, x1 = max(xs.min() - m, 0), min(xs.max() + m + 1, w)
     return [im[y0:y1, x0:x1] for im in images]
 
 
@@ -117,7 +117,8 @@ class TexHOIDemo:
         if with_hand:
             hand = {k: v[None] for k, v in sample["hand_params"].items()}
         keys = {"rgb": "sg_rgb_values", "albedo": "sg_diffuse_albedo_values",
-                "diffuse": "sg_diffuse_rgb_values", "specular": "sg_specular_rgb_values"}
+                "diffuse": "sg_diffuse_rgb_values", "specular": "sg_specular_rgb_values",
+                "specular_no_hand": "sg_specular_original"}
         out = {k: torch.zeros(n, 3) for k in keys}
         mask = torch.zeros(n, dtype=torch.bool)
         for s in range(0, n, chunk):
