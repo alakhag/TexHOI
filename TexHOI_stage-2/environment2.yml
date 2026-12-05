@@ -24,4 +24,3 @@ dependencies:
       - tensorboard==2.11.2
       - tqdm==4.65.0
       - pillow==9.5.0
-      - chumpy==0.70

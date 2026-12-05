@@ -1,0 +1,28 @@
+# Stage 2 environment for recent NVIDIA GPUs (e.g. RTX 50xx / Blackwell, compute capability 12.0),
+# which need PyTorch >= 2.7 built with CUDA 12.8. The pinned versions TexHOI was developed with
+# are in environment2.yml; use that one on older GPUs (up to RTX 30xx / A100).
+name: texhoi_stage2_cu128
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.7.1
+      - torchvision==0.22.1
+      - numpy==1.23.5
+      - scipy==1.10.1
+      - scikit-image==0.21.0
+      - pyhocon==0.3.60
+      - pyparsing==3.0.9
+      - opencv-contrib-python==4.8.0.74
+      - imageio==2.31.2
+      - matplotlib==3.7.5
+      - plotly==5.9.0
+      - trimesh==3.22.0
+      - gputil==1.4.0
+      - tensorboardX==2.6.2.2
+      - tensorboard==2.14.0
+      - tqdm==4.66.4
+      - pillow==10.4.0

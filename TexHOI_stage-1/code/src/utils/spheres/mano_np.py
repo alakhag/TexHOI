@@ -6,21 +6,52 @@ import pickle as pkl
 DEFAULT_MANO_PATH = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "body_models", "MANO_RIGHT.pkl"))
 
+def _load_mano_pkl(path):
+    """Load a MANO .pkl without the (unmaintained) chumpy package.
+
+    In the official MANO files only `shapedirs` is a chumpy object: a
+    chumpy.reordering.Select of a chumpy.ch.Ch array. Both are rebuilt here as
+    plain numpy arrays; everything else in the file is numpy or scipy.
+    """
+    class _Ch:
+        def __setstate__(self, state):
+            self.__dict__.update(state)
+
+        def value(self):
+            return np.asarray(self.x)
+
+    class _Select(_Ch):
+        def value(self):
+            a = self.a.value() if isinstance(self.a, _Ch) else np.asarray(self.a)
+            return a.ravel()[np.asarray(self.idxs).ravel()].reshape(self.preferred_shape)
+
+    class _Unpickler(pkl.Unpickler):
+        def find_class(self, module, name):
+            if module == "chumpy.ch" and name == "Ch":
+                return _Ch
+            if module == "chumpy.reordering" and name == "Select":
+                return _Select
+            return super().find_class(module, name)
+
+    with open(path, "rb") as f:
+        params = _Unpickler(f, encoding="latin1").load()
+    return {k: (v.value() if isinstance(v, _Ch) else v) for k, v in params.items()}
+
+
 class HAND():
     def __init__(self, model_path = DEFAULT_MANO_PATH):
-        with open(model_path, 'rb') as f:
-            params = pkl.load(f, encoding='latin1')
+        params = _load_mano_pkl(model_path)
 
-            self.J_regressor = params['J_regressor']
-            self.weights = params['weights']
-            self.posedirs = params['posedirs']
-            self.v_template = params['v_template']
-            self.shapedirs = params['shapedirs']
-            self.faces = params['f']
-            self.kintree_table = params['kintree_table']
+        self.J_regressor = params['J_regressor']
+        self.weights = params['weights']
+        self.posedirs = params['posedirs']
+        self.v_template = params['v_template']
+        self.shapedirs = params['shapedirs']
+        self.faces = params['f']
+        self.kintree_table = params['kintree_table']
 
-            self.hands_components = params['hands_components']
-            self.hands_mean = params['hands_mean']
+        self.hands_components = params['hands_components']
+        self.hands_mean = params['hands_mean']
 
         id_to_col = {
             self.kintree_table[1, i]: i for i in range(self.kintree_table.shape[1])

@@ -39,6 +39,8 @@ bash TexHOI_stage-1/install.sh
 conda env create -f TexHOI_stage-2/environment2.yml
 ```
 
+On recent GPUs (RTX 50xx / Blackwell and newer) the pinned PyTorch versions do not run correctly; use `TexHOI_stage-2/environment2_cu128.yml` (PyTorch 2.7, CUDA 12.8) for stage 2 instead.
+
 Object point-cloud initialisation uses [HLoc](https://github.com/cvg/Hierarchical-Localization), with the same versions as HOLD:
 
 ```bash

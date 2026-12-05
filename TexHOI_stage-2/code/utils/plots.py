@@ -200,7 +200,7 @@ def get_surface_high_res_mesh(sdf, resolution=100):
 
     mesh_low_res = trimesh.Trimesh(verts, faces, normals)
     components = mesh_low_res.split(only_watertight=False)
-    areas = np.array([c.area for c in components], dtype=np.float)
+    areas = np.array([c.area for c in components], dtype=float)
     mesh_low_res = components[areas.argmax()]
 
     recon_pc = trimesh.sample.sample_surface(mesh_low_res, 10000)[0]
@@ -210,7 +210,7 @@ def get_surface_high_res_mesh(sdf, resolution=100):
     s_mean = recon_pc.mean(dim=0)
     s_cov = recon_pc - s_mean
     s_cov = torch.mm(s_cov.transpose(0, 1), s_cov)
-    vecs = torch.eig(s_cov, True)[1].transpose(0, 1)
+    vecs = torch.linalg.eigh(s_cov)[1].transpose(0, 1)
     if torch.det(vecs) < 0:
         vecs = torch.mm(torch.tensor([[1, 0, 0], [0, 0, 1], [0, 1, 0]]).cuda().float(), vecs)
     helper = torch.bmm(vecs.unsqueeze(0).repeat(recon_pc.shape[0], 1, 1),

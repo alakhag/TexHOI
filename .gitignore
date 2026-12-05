@@ -16,6 +16,11 @@ TexHOI_stage-2/code/data/*
 !TexHOI_stage-2/code/data/ND2/
 TexHOI_stage-2/exps/*
 !TexHOI_stage-2/exps/default-ShSu10/
+TexHOI_stage-2/exps/default-ShSu10/*
+!TexHOI_stage-2/exps/default-ShSu10/example/
+
+# conda/mamba temp files
+mamba*
 
 # Raw dataset
 ho3d/
