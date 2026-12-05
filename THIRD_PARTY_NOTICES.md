@@ -38,3 +38,8 @@ SOFTWARE.
 - **HO3D** frames in `example_data/` and `TexHOI_stage-2/code/data/` are derived
   from the HO3D dataset (https://github.com/shreyashampali/ho3d) and remain
   subject to its terms.
+- **Environment maps** in `TexHOI_stage-2/code/envmaps/` (`lounge`, `gallery`,
+  `sunset`: panorama previews and their 100-lobe spherical-Gaussian fits, made
+  with PhySG's envmap fitting script) are used only by the demo notebook for
+  relighting. The panoramas are third-party HDR images and remain subject to
+  their original licenses.

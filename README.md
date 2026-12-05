@@ -70,6 +70,12 @@ python training/exp_render.py --conf confs_sg/default.conf \
 
 Results are written to `TexHOI_stage-2/exps/default-ShSu10/<timestamp>/plots`.
 
+## Try it in Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/alakhag/TexHOI/blob/main/demo/TexHOI_demo.ipynb)
+
+[`demo/TexHOI_demo.ipynb`](demo/TexHOI_demo.ipynb) runs the pretrained `ShSu10` example on a free Colab GPU: it renders the recovered 3D asset (true colour, hand removed) and relights it under new environments, with no setup. An optional last section renders the hand's shadow on the object, which needs `MANO_RIGHT.pkl` (see [MANO](#1-mano)). The notebook uses the small rendering API in [`TexHOI_stage-2/code/demo.py`](TexHOI_stage-2/code/demo.py).
+
 ## Data: HO3D v3
 
 Download [HO3D v3](https://github.com/shreyashampali/ho3d) and place each training sequence under `ho3d/` at the repository root:
