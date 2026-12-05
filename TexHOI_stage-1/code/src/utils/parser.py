@@ -78,7 +78,7 @@ def parser_args():
     opt = edict(OmegaConf.load(args.config))
     cmd = " ".join(sys.argv)
     args.cmd = cmd
-    args.project = "blaze"
+    args.project = "texhoi"
 
     data = np.load(f"./data/{args.case}/build/data.npy", allow_pickle=True).item()
     opt.model.scene_bounding_sphere = data["scene_bounding_sphere"]
@@ -94,8 +94,11 @@ def parser_args():
     args.total_step = int(
         args.num_epoch * args.tempo_len / opt.dataset.train.batch_size
     )
-    api_key = os.environ["COMET_API_KEY"]
-    workspace = os.environ["COMET_WORKSPACE"]
+    # Comet logging is optional; without COMET_API_KEY the experiment is disabled.
+    api_key = os.environ.get("COMET_API_KEY")
+    workspace = os.environ.get("COMET_WORKSPACE")
+    if api_key is None:
+        args.mute = True
 
     experiment, args = comet_utils.init_experiment(
         args, api_key=api_key, workspace=workspace

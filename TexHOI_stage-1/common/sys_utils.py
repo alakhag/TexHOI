@@ -75,12 +75,20 @@ def fetch_logger(filename, filemode="w"):
     return logger
 
 
+def _repo():
+    # Works from any sub-folder; returns None outside a git checkout (e.g. a zip download).
+    path = pygit2.discover_repository(".")
+    return None if path is None else pygit2.Repository(path)
+
+
 def get_branch():
-    return str(pygit2.Repository(".").head.shorthand)
+    repo = _repo()
+    return "unknown" if repo is None else str(repo.head.shorthand)
 
 
 def get_commit_hash():
-    return str(pygit2.Repository(".").head.target)
+    repo = _repo()
+    return "unknown" if repo is None else str(repo.head.target)
 
 
 def str2bool(v):
@@ -124,22 +132,6 @@ def count_files(path):
 def get_host_name():
     results = subprocess.run(["cat", "/etc/hostname"], stdout=subprocess.PIPE)
     return str(results.stdout.decode("utf-8").rstrip())
-
-
-class Email:
-    def __init__(self, address, password, default_recipient):
-        import yagmail
-
-        self.client = yagmail.SMTP(address, password)
-        self.email_address = address
-        self.email_password = password
-        self.default_recipient = default_recipient
-
-    def notify(self, subject, body):
-        if "bdb.BdbQuit" in body:
-            return
-        self.client.send(self.default_recipient, subject, body)
-        print("Email sent.")
 
 
 def dumps_pyarrow(obj):

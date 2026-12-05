@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Compiled extensions / build output (rebuild with: cd TexHOI_stage-1/code && python setup.py build_ext --inplace)
+build/
+*.so
+*.o
+
+# Run outputs
+TexHOI_stage-1/code/logs/
+TexHOI_stage-1/code/data/
+TexHOI_stage-1/code/exports/
+TexHOI_stage-2/code/data/*
+!TexHOI_stage-2/code/data/ND2/
+TexHOI_stage-2/exps/*
+!TexHOI_stage-2/exps/default-ShSu10/
+TexHOI_stage-2/exps/default-ShSu10/*
+!TexHOI_stage-2/exps/default-ShSu10/example/
+
+# conda/mamba temp files
+mamba*
+
+# Raw dataset
+ho3d/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# MANO model files (license forbids redistribution; see TexHOI_stage-1/code/body_models/README.md)
+MANO_*.pkl
