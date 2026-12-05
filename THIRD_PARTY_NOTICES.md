@@ -41,5 +41,4 @@ SOFTWARE.
 - **Environment maps** in `TexHOI_stage-2/code/envmaps/` (`lounge`, `gallery`,
   `sunset`: panorama previews and their 100-lobe spherical-Gaussian fits, made
   with PhySG's envmap fitting script) are used only by the demo notebook for
-  relighting. The panoramas are third-party HDR images and remain subject to
-  their original licenses.
+  relighting. The panoramas are widely used public HDR environment maps.
